@@ -323,16 +323,25 @@ impl StorePage {
         }
     }
 
-    pub fn package_loaded(self: &Rc<Self>, result: Result<PackageDetails, String>) {
+    pub fn package_loaded(
+        self: &Rc<Self>,
+        source: PackageSource,
+        id: &str,
+        result: Result<PackageDetails, String>,
+    ) {
         let changed = match (&mut *self.detail.borrow_mut(), result) {
             (Some(detail), Ok(details))
-                if package_key(&detail.package) == package_key(&details.package) =>
+                if detail.package.source == source && detail.package.id == id =>
             {
                 detail.package = details.package.clone();
                 detail.loaded = Availability::Ready(details);
                 true
             }
-            (Some(detail), Err(reason)) if detail.loaded == Availability::Pending => {
+            (Some(detail), Err(reason))
+                if detail.package.source == source
+                    && detail.package.id == id
+                    && detail.loaded == Availability::Pending =>
+            {
                 detail.loaded = Availability::Unavailable(reason);
                 true
             }

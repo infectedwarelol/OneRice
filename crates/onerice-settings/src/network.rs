@@ -2,7 +2,7 @@ use crate::rows;
 use async_channel::Sender;
 use gtk4::prelude::*;
 use gtk4::{PasswordEntry, Widget};
-use onerice_core::service::{AccessPoint, Availability, Bluetooth, Command, Network, Wifi};
+use onerice_core::service::{AccessPoint, Availability, Bluetooth, Command, Network, Secret, Wifi};
 use std::cell::RefCell;
 use std::rc::{Rc, Weak};
 
@@ -188,7 +188,7 @@ impl NetworkSection {
         if let Some(ssid) = self.target.take() {
             let _ = self.commands.try_send(Command::ConnectWifi {
                 ssid,
-                password: Some(password.into()),
+                password: Some(Secret::new(password)),
             });
         }
         self.close_prompt();

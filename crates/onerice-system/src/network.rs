@@ -453,7 +453,14 @@ impl ManagedService for NetworkService {
                     .map(drop)
                     .map_err(|error| format!("Could not disconnect: {}", describe(&error))),
                 Command::ConnectWifi { ssid, password } => {
-                    connect(peer, topology, saved, ssid, password).await
+                    connect(
+                        peer,
+                        topology,
+                        saved,
+                        ssid,
+                        password.map(|secret| secret.reveal().to_owned()),
+                    )
+                    .await
                 }
                 _ => Ok(()),
             }

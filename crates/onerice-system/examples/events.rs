@@ -21,7 +21,8 @@ fn parse(line: &str) -> Option<Command> {
             let (ssid, password) = value.split_once(' ').unwrap_or((value, ""));
             Command::ConnectWifi {
                 ssid: ssid.to_owned(),
-                password: (!password.is_empty()).then(|| password.to_owned()),
+                password: (!password.is_empty())
+                    .then(|| onerice_core::service::Secret::new(password)),
             }
         }
         "scan" => Command::ScanWifi,

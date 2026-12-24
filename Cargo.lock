@@ -750,6 +750,7 @@ dependencies = [
  "gtk4",
  "onerice-core",
  "onerice-settings",
+ "onerice-system",
  "onerice-ui",
 ]
 

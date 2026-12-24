@@ -534,7 +534,11 @@ impl Dashboard {
                 source,
                 packages,
             } => self.store.search_results(request, source, packages),
-            Event::PackageLoaded(result) => self.store.package_loaded(result),
+            Event::PackageLoaded {
+                source,
+                id,
+                details,
+            } => self.store.package_loaded(source, &id, details),
             Event::PackageJob { package, state } => {
                 context
                     .jobs

@@ -10,7 +10,7 @@ use crate::{navigation, theme};
 use gtk4::prelude::*;
 use gtk4::{Align, Label, PasswordEntry, Scale, Widget, glib};
 use onerice_core::service::{
-    AccessPoint, Audio, Availability, Bluetooth, BluetoothDevice, Command, Network, Wifi,
+    AccessPoint, Audio, Availability, Bluetooth, BluetoothDevice, Command, Network, Secret, Wifi,
 };
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -660,7 +660,7 @@ impl QuickMenu {
         self.set_busy(Some(ssid.to_owned()));
         self.context.send(Command::ConnectWifi {
             ssid: ssid.to_owned(),
-            password,
+            password: password.map(Secret::new),
         });
     }
 

@@ -1,5 +1,25 @@
 use crate::focus::Action;
 use crate::library::LibraryEntry;
+use std::fmt;
+
+#[derive(Clone, PartialEq, Eq)]
+pub struct Secret(String);
+
+impl Secret {
+    pub fn new(value: impl Into<String>) -> Self {
+        Self(value.into())
+    }
+
+    pub fn reveal(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Debug for Secret {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("Secret")
+    }
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Availability<T> {
@@ -127,7 +147,7 @@ pub enum Command {
     ScanWifi,
     ConnectWifi {
         ssid: String,
-        password: Option<String>,
+        password: Option<Secret>,
     },
     DisconnectWifi,
     SetBluetoothPowered(bool),
@@ -175,7 +195,11 @@ pub enum Event {
         source: PackageSource,
         packages: Result<Vec<Package>, String>,
     },
-    PackageLoaded(Result<PackageDetails, String>),
+    PackageLoaded {
+        source: PackageSource,
+        id: String,
+        details: Result<PackageDetails, String>,
+    },
     PackageJob {
         package: Package,
         state: JobState,
@@ -187,4 +211,18 @@ pub enum Event {
     ControllerDisconnected(String),
     Input(Action),
     Error(String),
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn passwords_never_reach_debug_output() {
+        let command = Command::ConnectWifi {
+            ssid: "home".to_owned(),
+            password: Some(Secret::new("hunter22")),
+        };
+        assert!(!format!("{command:?}").contains("hunter22"));
+    }
 }

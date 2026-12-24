@@ -132,7 +132,14 @@ fn run(initial: Request, requests: async_channel::Receiver<Request>) -> ExitCode
             storage::load::<Config>(&paths::config_file()),
         );
         let (state, state_file) = usable(paths::state_file(), storage::load(&paths::state_file()));
-        let (commands, _pending) = async_channel::unbounded();
+        let services = onerice_system::start(&config);
+        let (commands, events) = match services {
+            Ok(services) => (services.commands, Some(services.events)),
+            Err(error) => {
+                eprintln!("onerice: system services could not start: {error}");
+                (async_channel::unbounded().0, None)
+            }
+        };
         restore_displays(config.displays.clone());
         let dashboard = Dashboard::new(application, config, state, commands.clone());
         let writer = Writer::start(config_file, state_file);
@@ -141,6 +148,20 @@ fn run(initial: Request, requests: async_channel::Receiver<Request>) -> ExitCode
         dashboard.present();
         if let Request::Open(page) = &initial {
             dashboard.open_page(page);
+        }
+        if let Some(events) = events {
+            let (dashboard, settings) = (Rc::downgrade(&dashboard), Rc::downgrade(&settings));
+            glib::spawn_future_local(async move {
+                while let Ok(event) = events.recv().await {
+                    let (Some(dashboard), Some(settings)) =
+                        (dashboard.upgrade(), settings.upgrade())
+                    else {
+                        break;
+                    };
+                    settings.handle_event(&event);
+                    dashboard.handle_event(event);
+                }
+            });
         }
         let application = application.downgrade();
         let requests = requests.clone();

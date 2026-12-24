@@ -154,8 +154,13 @@ pub async fn run(mut commands: UnboundedReceiver<Command>, events: Events) {
                 serial += 1;
                 let reviews = reviews.clone();
                 tasks.spawn(async move {
+                    let (source, id) = (package.source, package.id.clone());
                     let details = load(package, serial, &reviews).await;
-                    events.send(Event::PackageLoaded(details));
+                    events.send(Event::PackageLoaded {
+                        source,
+                        id,
+                        details,
+                    });
                 });
             }
             Command::InstallPackage(package) => {

@@ -212,7 +212,11 @@ fn answers(command: Command) -> Vec<Event> {
             packages: Ok(packages(source, &query)),
         })
         .into(),
-        Command::LoadPackage(package) => vec![Event::PackageLoaded(Ok(details(package)))],
+        Command::LoadPackage(package) => vec![Event::PackageLoaded {
+            source: package.source,
+            id: package.id.clone(),
+            details: Ok(details(package)),
+        }],
         Command::InstallPackage(package) | Command::RemovePackage(package) => vec![
             Event::PackageJob {
                 package: package.clone(),
