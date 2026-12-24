@@ -698,7 +698,7 @@ fn script_view(script: &str) -> Widget {
         .child(&text)
         .build();
     view.add_css_class("script");
-    view.set_size_request(-1, theme::REVIEW_HEIGHT);
+    view.set_size_request(-1, crate::widgets::fitting_height(theme::REVIEW_HEIGHT));
     crate::widgets::name_control(&view, "Build script");
     view.upcast()
 }

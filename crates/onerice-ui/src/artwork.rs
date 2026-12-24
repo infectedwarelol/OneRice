@@ -1,7 +1,7 @@
 use crate::glyph::Glyph;
 use gtk4::gdk_pixbuf::{Colorspace, Pixbuf};
 use gtk4::prelude::*;
-use gtk4::{ContentFit, IconTheme, Image, Picture, gdk, gio, glib};
+use gtk4::{ContentFit, IconTheme, Image, Overlay, Picture, gdk, gio, glib};
 use onerice_core::library::{Icon, Kind, LibraryEntry};
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -152,19 +152,14 @@ pub fn avatar(path: Option<&Path>, size: i32) -> gtk4::Widget {
     frame.set_overflow(gtk4::Overflow::Hidden);
     frame.set_hexpand(false);
     frame.set_vexpand(false);
-    match path {
-        Some(path) => {
-            let picture = cover(path, (size * 2, size * 2));
-            picture.set_size_request(size, size);
-            frame.append(&picture);
-        }
-        None => {
-            let glyph = Glyph::Profile.widget(size / 2);
-            glyph.set_hexpand(true);
-            glyph.set_vexpand(true);
-            frame.append(&glyph);
-        }
+    let glyph = Glyph::Profile.widget(size / 2);
+    let face = Overlay::new();
+    face.set_size_request(size, size);
+    face.set_child(Some(&glyph));
+    if let Some(path) = path {
+        face.add_overlay(&cover(path, (size * 2, size * 2)));
     }
+    frame.append(&face);
     frame.upcast()
 }
 

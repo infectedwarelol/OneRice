@@ -3,8 +3,8 @@ use crate::glyph::Glyph;
 use crate::overlay::Placement;
 use crate::terrace::{self, BUNDLED};
 use crate::widgets::{
-    button, clear, column, framed, label, line, name_control, notice, panel_header, scroller,
-    small_glyph, waiting,
+    button, clear, column, fitting_height, framed, label, line, name_control, notice, panel_header,
+    scroller, small_glyph, waiting,
 };
 use crate::{artwork, navigation, theme};
 use gtk4::glib::{self, BoxedAnyObject};
@@ -197,7 +197,7 @@ pub fn choose_image(context: &Rc<Context>, title: &str, chosen: impl Fn(PathBuf)
     panel.append(&picker.location);
     panel.append(&picker.status);
     let view = scroller(&picker.grid);
-    view.set_size_request(-1, theme::PICKER_HEIGHT);
+    view.set_size_request(-1, fitting_height(theme::PICKER_HEIGHT));
     panel.append(&view);
     let cancelled = Rc::downgrade(&context.overlay);
     let cancel = button("Cancel", &[], move || {

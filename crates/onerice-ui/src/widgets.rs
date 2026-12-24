@@ -3,7 +3,7 @@ use crate::glyph::Glyph;
 use crate::theme;
 use gtk4::prelude::*;
 use gtk4::{
-    Align, Button, Label, Orientation, PolicyType, ScrolledWindow, Widget, accessible, pango,
+    Align, Button, Label, Orientation, PolicyType, ScrolledWindow, Widget, accessible, gdk, pango,
 };
 use onerice_core::service::Availability;
 
@@ -46,6 +46,23 @@ pub fn scroller(content: &impl IsA<Widget>) -> ScrolledWindow {
         .vexpand(true)
         .child(content)
         .build()
+}
+
+pub fn fitting_height(wanted: i32) -> i32 {
+    gdk::Display::default()
+        .into_iter()
+        .flat_map(|display| {
+            display
+                .monitors()
+                .iter::<gdk::Monitor>()
+                .filter_map(Result::ok)
+                .map(|monitor| monitor.geometry().height() - theme::DIALOG_CHROME)
+                .collect::<Vec<_>>()
+        })
+        .min()
+        .map_or(wanted, |available| {
+            wanted.min(available.max(theme::THUMBNAIL))
+        })
 }
 
 pub fn name_control(widget: &impl IsA<gtk4::Accessible>, name: &str) {

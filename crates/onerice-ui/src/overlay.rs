@@ -1,5 +1,5 @@
 use crate::navigation;
-use gtk4::glib::WeakRef;
+use gtk4::glib::{self, WeakRef};
 use gtk4::prelude::*;
 use gtk4::{Align, Application, ApplicationWindow, GestureClick, Orientation, Widget};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
@@ -138,13 +138,19 @@ impl Overlay {
         }
     }
 
-    pub fn close_top(&self) -> bool {
+    pub fn close_top(self: &Rc<Self>) -> bool {
         let Some(closed) = self.open.borrow_mut().pop() else {
             return false;
         };
-        let last = self.open.borrow().is_empty();
-        if last {
-            self.window.set_visible(false);
+        if !self.is_open() {
+            let overlay = Rc::downgrade(self);
+            glib::idle_add_local_once(move || {
+                if let Some(overlay) = overlay.upgrade()
+                    && !overlay.is_open()
+                {
+                    overlay.window.set_visible(false);
+                }
+            });
         }
         closed.layer.remove_overlay(&closed.panel);
         self.stage.remove_overlay(&closed.layer);
@@ -160,13 +166,13 @@ impl Overlay {
         true
     }
 
-    pub fn close(&self, id: &str) {
+    pub fn close(self: &Rc<Self>, id: &str) {
         while self.contains(id) {
             self.close_top();
         }
     }
 
-    pub fn close_all(&self) {
+    pub fn close_all(self: &Rc<Self>) {
         while self.close_top() {}
     }
 }

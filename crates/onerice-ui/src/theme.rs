@@ -36,6 +36,7 @@ pub const MENU_ROW_HEIGHT: i32 = 50;
 pub const SEARCH_WIDTH: i32 = 860;
 pub const REVIEW_WIDTH: i32 = 1120;
 pub const REVIEW_HEIGHT: i32 = 620;
+pub const DIALOG_CHROME: i32 = 340;
 pub const PICKER_HEIGHT: i32 = 560;
 pub const STORE_DETAIL_WIDTH: i32 = 520;
 pub const FIELD_WIDTH: i32 = 520;
@@ -161,7 +162,6 @@ scrolledwindow.script:focus { outline-color: @accent_focus; }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
 @keyframes enter-right { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }
 @keyframes enter-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-window.reduced-motion, window.reduced-motion * { transition: none; animation: none; }
 "#;
 
 pub fn mix(from: Rgb, to: Rgb, amount: f32) -> Rgb {

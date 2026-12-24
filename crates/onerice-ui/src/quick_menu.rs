@@ -144,6 +144,7 @@ fn side_panel(title: &str, content: &gtk4::Box) -> gtk4::Box {
     ] {
         set_margin(content, theme::SPACE_SMALL);
     }
+    content.set_margin_end(theme::SPACE_MEDIUM);
     let panel = column(theme::SPACE_MEDIUM);
     panel.set_size_request(theme::SIDE_PANEL_WIDTH, -1);
     panel.append(&panel_header(title));

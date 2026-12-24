@@ -14,7 +14,7 @@ use onerice_ui::persistence::Writer;
 use std::io::BufRead;
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const LIBRARY_SIZE: usize = 300;
 
@@ -268,7 +268,12 @@ fn run_line(dashboard: &Rc<Dashboard>, line: &str) {
             })
             .collect(),
         "open" => {
+            let started = Instant::now();
             println!("open {rest}={}", dashboard.open_page(rest));
+            glib::idle_add_local_full(glib::Priority::LOW, move || {
+                println!("first frames settled after {:?}", started.elapsed());
+                glib::ControlFlow::Break
+            });
             Vec::new()
         }
         "toggle" => {
@@ -305,8 +310,13 @@ fn run_line(dashboard: &Rc<Dashboard>, line: &str) {
             Vec::new()
         }
     };
+    let count = events.len();
+    let started = Instant::now();
     for event in events {
         dashboard.handle_event(event);
+    }
+    if count > 0 {
+        println!("{word}: {count} events took {:?}", started.elapsed());
     }
 }
 
