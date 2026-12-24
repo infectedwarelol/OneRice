@@ -13,6 +13,14 @@ onerice-settings = { path = "crates/onerice-settings" }
 onerice-system = { path = "crates/onerice-system" }
 serde = { version = "1", features = ["derive"] }
 toml = "0.9"
+serde_json = "1"
+tokio = { version = "1", default-features = false, features = ["rt", "net", "process", "time", "sync", "macros", "io-util"] }
+zbus = { version = "6", default-features = false, features = ["tokio", "service"] }
+evdev = { version = "0.13", features = ["tokio"] }
+inotify = "0.11"
+rusqlite = "0.37"
+rustix = { version = "1", features = ["net", "process", "fs"] }
+futures-util = { version = "0.3", default-features = false }
 
 [profile.release]
 lto = "thin"
