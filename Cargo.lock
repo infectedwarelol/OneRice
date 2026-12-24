@@ -565,6 +565,7 @@ dependencies = [
 name = "onerice-ui"
 version = "0.1.0"
 dependencies = [
+ "async-channel",
  "gtk4",
  "gtk4-layer-shell",
  "onerice-core",
