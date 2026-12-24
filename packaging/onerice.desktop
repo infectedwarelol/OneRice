@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OneRice
+Comment=Console-style dashboard for Hyprland
+Exec=@BINARY@
+Terminal=false
+Categories=Utility;
+Keywords=dashboard;games;launcher;
