@@ -31,18 +31,18 @@ window.onerice .settings-choice.selected { border-bottom-color: @accent; backgro
 window.onerice .settings label:disabled { color: @text_muted; }
 window.onerice .settings entry.password { background: @surface_raised; color: @text_primary; caret-color: @text_primary; border: none; padding: 12px 18px; outline: 3px solid transparent; outline-offset: 2px; }
 window.onerice .settings entry.password image { color: @text_primary; }
-window.onerice .settings entry.password:focus-within { outline-color: @accent; }
-.settings-information:focus { outline: 3px solid @accent; outline-offset: 2px; }
+window.onerice .settings entry.password:focus-within { outline-color: @accent_focus; }
+.settings-information:focus { outline: 3px solid @accent_focus; outline-offset: 2px; }
 .settings-information { padding: 12px 18px; background: @surface_rail; }
 .settings-prompt { background: @surface_rail; border-left: 4px solid @accent; padding: 8px 20px 20px 20px; }
 "#;
 
-pub struct SettingsStyle {
+struct SettingsStyle {
     provider: CssProvider,
 }
 
 impl SettingsStyle {
-    pub fn install(display: &gdk::Display) -> Self {
+    fn install(display: &gdk::Display) -> Self {
         let provider = CssProvider::new();
         gtk4::style_context_add_provider_for_display(
             display,
@@ -54,7 +54,7 @@ impl SettingsStyle {
         style
     }
 
-    pub fn refresh_colors(&self) {
+    fn refresh_colors(&self) {
         self.provider.load_from_string(STYLE);
     }
 }
@@ -78,22 +78,44 @@ impl Change {
 
 pub type OnChange = Rc<dyn Fn(Change)>;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Wallpaper {
-    pub name: String,
-    pub title: String,
-}
+pub const SECTIONS: [(&str, &str, &str); 5] = [
+    (
+        "appearance",
+        "Appearance",
+        "theme accent color background wallpaper motion",
+    ),
+    (
+        "display",
+        "Display",
+        "monitor screen resolution refresh rate scale",
+    ),
+    ("audio", "Audio", "sound volume mute speakers output"),
+    (
+        "network",
+        "Network",
+        "wifi wireless bluetooth internet connection",
+    ),
+    (
+        "system",
+        "System",
+        "about version controller button memory kernel",
+    ),
+];
 
 pub struct Settings {
     root: gtk4::Box,
+    stack: Stack,
+    buttons: Vec<Button>,
+    style: Option<SettingsStyle>,
+    applied: RefCell<Appearance>,
     network: Rc<NetworkSection>,
     audio: gtk4::Box,
     commands: Sender<Command>,
     last_audio: RefCell<Availability<Audio>>,
     last_network: RefCell<Availability<Network>>,
     last_bluetooth: RefCell<Availability<Bluetooth>>,
-    _appearance: Rc<AppearanceSection>,
-    _display: Rc<DisplaySection>,
+    appearance: Rc<AppearanceSection>,
+    display: Rc<DisplaySection>,
     _system: Rc<SystemSection>,
 }
 
@@ -111,12 +133,15 @@ fn select(stack: &Stack, buttons: &[Button], index: usize, name: &str) {
 impl Settings {
     pub fn new(
         config: &Config,
-        wallpapers: Vec<Wallpaper>,
+        choose_background: Rc<dyn Fn()>,
         commands: Sender<Command>,
         changed: OnChange,
     ) -> Self {
-        let appearance =
-            AppearanceSection::new(config.appearance.clone(), wallpapers, changed.clone());
+        let appearance = AppearanceSection::new(
+            config.appearance.clone(),
+            choose_background,
+            changed.clone(),
+        );
         let display = DisplaySection::new(config.displays.clone(), changed.clone());
         let system = SystemSection::new(config.input.overlay_button.clone(), changed);
         let network = NetworkSection::new(commands.clone());
@@ -128,15 +153,15 @@ impl Settings {
         let stack = Stack::new();
         stack.set_hexpand(true);
         stack.set_vexpand(true);
-        let sections = [
-            ("appearance", "Appearance", &appearance.container),
-            ("display", "Display", &display.container),
-            ("audio", "Audio", &audio),
-            ("network", "Network", &network.container),
-            ("system", "System", &system.container),
+        let contents = [
+            &appearance.container,
+            &display.container,
+            &audio,
+            &network.container,
+            &system.container,
         ];
         let mut buttons = Vec::new();
-        for (name, title, content) in sections {
+        for ((name, title, _), content) in SECTIONS.into_iter().zip(contents) {
             content.set_margin_start(8);
             content.set_margin_end(24);
             content.set_margin_bottom(24);
@@ -153,7 +178,7 @@ impl Settings {
             categories.append(&button);
             buttons.push(button);
         }
-        for (index, (name, _, _)) in sections.into_iter().enumerate() {
+        for (index, (name, _, _)) in SECTIONS.into_iter().enumerate() {
             let stack = stack.clone();
             let targets: Vec<_> = buttons.iter().map(Button::downgrade).collect();
             buttons[index].connect_clicked(move |_| {
@@ -171,20 +196,46 @@ impl Settings {
         root.append(&stack);
         Self {
             root,
+            stack,
+            buttons,
+            style: gdk::Display::default().map(|display| SettingsStyle::install(&display)),
+            applied: RefCell::new(config.appearance.clone()),
             network,
             audio,
             commands,
             last_audio: RefCell::new(Availability::Pending),
             last_network: RefCell::new(Availability::Pending),
             last_bluetooth: RefCell::new(Availability::Pending),
-            _appearance: appearance,
-            _display: display,
+            appearance,
+            display,
             _system: system,
         }
     }
 
     pub fn widget(&self) -> &Widget {
         self.root.upcast_ref()
+    }
+
+    pub fn show(&self, section: &str) {
+        if let Some(index) = SECTIONS.iter().position(|(name, _, _)| *name == section) {
+            select(&self.stack, &self.buttons, index, SECTIONS[index].0);
+            self.buttons[index].grab_focus();
+        }
+    }
+
+    pub fn sync(&self, config: &Config) {
+        if *self.applied.borrow() == config.appearance {
+            return;
+        }
+        self.applied.replace(config.appearance.clone());
+        if let Some(style) = &self.style {
+            style.refresh_colors();
+        }
+        self.appearance.sync(&config.appearance);
+    }
+
+    pub fn shutdown(&self) {
+        self.display.shutdown();
     }
 
     pub fn handle_event(&self, event: &Event) {

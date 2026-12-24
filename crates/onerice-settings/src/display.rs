@@ -328,14 +328,18 @@ impl DisplaySection {
             }
         });
     }
-}
 
-impl Drop for DisplaySection {
-    fn drop(&mut self) {
+    pub fn shutdown(&self) {
         if let Some(pending) = self.pending.take()
             && let Err(error) = hyprland::apply(&pending.previous)
         {
             eprintln!("onerice: could not restore display: {error}");
         }
+    }
+}
+
+impl Drop for DisplaySection {
+    fn drop(&mut self) {
+        self.shutdown();
     }
 }

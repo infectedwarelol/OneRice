@@ -12,7 +12,7 @@ const CLIENT_TIMEOUT: Duration = Duration::from_secs(1);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Request {
     Show,
-    Toggle,
+    Toggle(String),
     Open(String),
     Quit,
 }
@@ -21,7 +21,7 @@ impl Request {
     pub fn parse(words: &[&str]) -> Option<Self> {
         match words {
             [] | ["show"] => Some(Self::Show),
-            ["toggle", "dashboard"] => Some(Self::Toggle),
+            ["toggle", surface] => Some(Self::Toggle((*surface).to_owned())),
             ["open", page] => Some(Self::Open((*page).to_owned())),
             ["quit"] => Some(Self::Quit),
             _ => None,
@@ -31,7 +31,7 @@ impl Request {
     fn encode(&self) -> String {
         match self {
             Self::Show => "show\n".to_owned(),
-            Self::Toggle => "toggle dashboard\n".to_owned(),
+            Self::Toggle(surface) => format!("toggle {surface}\n"),
             Self::Open(page) => format!("open {page}\n"),
             Self::Quit => "quit\n".to_owned(),
         }
@@ -102,7 +102,7 @@ mod tests {
     fn requests_round_trip() {
         for request in [
             Request::Show,
-            Request::Toggle,
+            Request::Toggle("quick-menu".to_owned()),
             Request::Open("store".to_owned()),
             Request::Quit,
         ] {

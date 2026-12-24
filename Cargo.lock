@@ -530,6 +530,7 @@ dependencies = [
  "async-channel",
  "gtk4",
  "onerice-core",
+ "onerice-settings",
  "onerice-ui",
 ]
 
@@ -548,7 +549,6 @@ dependencies = [
  "async-channel",
  "gtk4",
  "onerice-core",
- "onerice-ui",
  "serde",
  "serde_json",
 ]

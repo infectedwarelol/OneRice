@@ -7,4 +7,5 @@ edition.workspace = true
 async-channel = "2.5.0"
 gtk4 = "0.11.5"
 onerice-core.workspace = true
+onerice-settings.workspace = true
 onerice-ui.workspace = true

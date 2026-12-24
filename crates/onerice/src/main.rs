@@ -3,20 +3,30 @@ mod ipc;
 use gtk4::prelude::*;
 use gtk4::{Application, gio, glib};
 use ipc::{Request, Server};
+use onerice_core::config::{Config, DisplayMode};
+use onerice_core::service::Command;
 use onerice_core::{paths, storage};
-use onerice_ui::dashboard::{Dashboard, Surface};
+use onerice_settings::{SECTIONS, Settings, hyprland};
+use onerice_ui::dashboard::{Dashboard, SettingShortcut, Surface};
 use onerice_ui::persistence::Writer;
 use std::io;
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::rc::Rc;
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     let words: Vec<&str> = arguments.iter().map(String::as_str).collect();
     let Some(request) = Request::parse(&words) else {
-        eprintln!("usage: onerice [show | toggle dashboard | open <page> | quit]");
+        eprintln!("usage: onerice [show | toggle <surface> | open <page> | quit]");
         return ExitCode::from(2);
     };
+    if let Request::Toggle(surface) = &request
+        && Surface::from_name(surface).is_none()
+    {
+        eprintln!("onerice: unknown surface {surface}");
+        return ExitCode::from(2);
+    }
     let Some(socket) = paths::socket_file() else {
         eprintln!("onerice: XDG_RUNTIME_DIR is not set");
         return ExitCode::FAILURE;
@@ -52,19 +62,82 @@ fn usable<T: Default>(path: PathBuf, loaded: io::Result<T>) -> (T, Option<PathBu
     }
 }
 
+fn attach_settings(
+    dashboard: &Rc<Dashboard>,
+    commands: async_channel::Sender<Command>,
+) -> Rc<Settings> {
+    let config = dashboard.config();
+    let owner = Rc::downgrade(dashboard);
+    let choose_background = move || {
+        if let Some(dashboard) = owner.upgrade() {
+            dashboard.choose_background();
+        }
+    };
+    let owner = Rc::downgrade(dashboard);
+    let changed = move |change: onerice_settings::Change| {
+        if let Some(dashboard) = owner.upgrade() {
+            dashboard.update_config(|config| change.apply(config));
+        }
+    };
+    let settings = Rc::new(Settings::new(
+        &config,
+        Rc::new(choose_background),
+        commands,
+        Rc::new(changed),
+    ));
+    let shortcuts = SECTIONS
+        .iter()
+        .map(|(name, title, keywords)| {
+            let settings = Rc::downgrade(&settings);
+            SettingShortcut {
+                title: (*title).to_owned(),
+                keywords: (*keywords).to_owned(),
+                open: Rc::new(move || {
+                    if let Some(settings) = settings.upgrade() {
+                        settings.show(name);
+                    }
+                }),
+            }
+        })
+        .collect();
+    dashboard.set_settings_content(settings.widget(), shortcuts);
+    let target = Rc::downgrade(&settings);
+    dashboard.connect_config_changed(move |config| {
+        if let Some(settings) = target.upgrade() {
+            settings.sync(config);
+        }
+    });
+    settings
+}
+
+fn restore_displays(displays: Vec<DisplayMode>) {
+    if displays.is_empty() {
+        return;
+    }
+    gio::spawn_blocking(move || {
+        if let Err(error) = hyprland::restore(&displays) {
+            eprintln!("onerice: could not restore displays: {error}");
+        }
+    });
+}
+
 fn run(initial: Request, requests: async_channel::Receiver<Request>) -> ExitCode {
     let application = Application::builder()
         .application_id("io.github.infectedwarelol.OneRice")
         .flags(gio::ApplicationFlags::NON_UNIQUE)
         .build();
     application.connect_activate(move |application| {
-        let (config, config_file) =
-            usable(paths::config_file(), storage::load(&paths::config_file()));
+        let (config, config_file) = usable(
+            paths::config_file(),
+            storage::load::<Config>(&paths::config_file()),
+        );
         let (state, state_file) = usable(paths::state_file(), storage::load(&paths::state_file()));
         let (commands, _pending) = async_channel::unbounded();
-        let dashboard = Dashboard::new(application, config, state, commands);
+        restore_displays(config.displays.clone());
+        let dashboard = Dashboard::new(application, config, state, commands.clone());
         let writer = Writer::start(config_file, state_file);
         dashboard.connect_save(move |change| writer.save(change));
+        let settings = attach_settings(&dashboard, commands);
         dashboard.present();
         if let Request::Open(page) = &initial {
             dashboard.open_page(page);
@@ -75,13 +148,17 @@ fn run(initial: Request, requests: async_channel::Receiver<Request>) -> ExitCode
             while let Ok(request) = requests.recv().await {
                 match request {
                     Request::Show => dashboard.present(),
-                    Request::Toggle => dashboard.toggle(Surface::Dashboard),
+                    Request::Toggle(name) => match Surface::from_name(&name) {
+                        Some(surface) => dashboard.toggle(surface),
+                        None => eprintln!("onerice: unknown surface {name}"),
+                    },
                     Request::Open(page) => {
                         if !dashboard.open_page(&page) {
                             eprintln!("onerice: unknown page {page}");
                         }
                     }
                     Request::Quit => {
+                        settings.shutdown();
                         if let Some(application) = application.upgrade() {
                             application.quit();
                         }
