@@ -1,0 +1,8 @@
+[package]
+name = "onerice-system"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+onerice-core.workspace = true
+async-channel = "2"

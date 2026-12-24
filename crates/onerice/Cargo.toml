@@ -1,0 +1,10 @@
+[package]
+name = "onerice"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+async-channel = "2.5.0"
+gtk4 = "0.11.5"
+onerice-core.workspace = true
+onerice-ui.workspace = true
