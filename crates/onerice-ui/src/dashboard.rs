@@ -1,6 +1,7 @@
 use crate::backdrop::Backdrop;
 use crate::context::{Context, Topic, package_key};
 use crate::glyph::Glyph;
+use crate::keyboard;
 use crate::notifications::{self, NOTIFICATIONS_PANEL, NotificationsPanel, Toasts};
 use crate::overlay::Overlay;
 use crate::persistence::Change;
@@ -465,7 +466,7 @@ impl Dashboard {
         };
         match action {
             Action::Move(direction) => navigation::move_focus(&root, direction),
-            Action::Activate => navigation::activate(&root),
+            Action::Activate => self.activate(&root),
             Action::Menu => entry_menu::open_for_focus(&self.context, &root),
             Action::Search => {
                 self.search.open();
@@ -485,10 +486,20 @@ impl Dashboard {
         }
     }
 
+    fn activate(&self, root: &Widget) -> bool {
+        match navigation::current_focus(root).and_downcast::<gtk4::Text>() {
+            Some(text) => {
+                keyboard::open(&self.context, &text);
+                true
+            }
+            None => navigation::activate(root),
+        }
+    }
+
     fn handle_panel_action(&self, panel: &Widget, action: Action) -> bool {
         match action {
             Action::Move(direction) => navigation::move_focus(panel, direction),
-            Action::Activate => navigation::activate(panel),
+            Action::Activate => self.activate(panel),
             Action::Back => self.context.overlay.close_top(),
             Action::Menu => entry_menu::open_for_focus(&self.context, panel),
             Action::Search => {

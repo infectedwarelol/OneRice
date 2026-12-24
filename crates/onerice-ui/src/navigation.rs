@@ -118,6 +118,10 @@ pub fn focus_named(root: &Widget, name: &str) -> bool {
 }
 
 pub fn activate(root: &Widget) -> bool {
+    if let Some(button) = current_focus(root).and_downcast::<gtk4::Button>() {
+        button.emit_clicked();
+        return true;
+    }
     if let Some(grid) = focused_grid(root) {
         grid.emit_by_name::<()>("activate", &[&selected_position(&grid)]);
         return true;

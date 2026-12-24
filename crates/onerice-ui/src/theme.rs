@@ -41,6 +41,8 @@ pub const PICKER_HEIGHT: i32 = 560;
 pub const STORE_DETAIL_WIDTH: i32 = 520;
 pub const FIELD_WIDTH: i32 = 520;
 pub const TOAST_WIDTH: i32 = 420;
+pub const KEY_WIDTH: i32 = 76;
+pub const KEY_HEIGHT: i32 = 56;
 pub const SWATCH: i32 = 64;
 pub const WALLPAPER_PREVIEW: (i32, i32) = (232, 130);
 
@@ -87,6 +89,8 @@ window.onerice button:hover { background: @surface_hover; }
 window.onerice button:focus { outline-color: @accent_focus; }
 window.onerice button:active { background: @accent; color: @accent_text; }
 window.onerice button:disabled { color: @text_muted; background: @surface_rail; }
+window.onerice button.key { padding: 4px; }
+.keyboard-preview { background: @surface_rail; font-size: 22px; padding: 12px 16px; min-height: 28px; }
 window.onerice button.primary { background: @accent; color: @accent_text; }
 window.onerice button.primary:hover { background: @accent_hover; color: @accent_text; }
 window.onerice button.primary:disabled { background: @surface_rail; color: @text_muted; }

@@ -14,7 +14,14 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::rc::Rc;
 
+fn prefer_light_renderer() {
+    if std::env::var_os("GSK_RENDERER").is_none() {
+        unsafe { std::env::set_var("GSK_RENDERER", "cairo") };
+    }
+}
+
 fn main() -> ExitCode {
+    prefer_light_renderer();
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     let words: Vec<&str> = arguments.iter().map(String::as_str).collect();
     let Some(request) = Request::parse(&words) else {

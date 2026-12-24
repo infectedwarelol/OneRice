@@ -8,6 +8,7 @@ mod entry_menu;
 mod glyph;
 mod home;
 mod input;
+mod keyboard;
 mod library_page;
 pub mod navigation;
 mod notifications;
