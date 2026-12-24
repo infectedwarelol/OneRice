@@ -48,7 +48,8 @@ pub fn clean_line(text: &str) -> String {
 
 pub fn strip_markup(text: &str) -> String {
     let mut output = String::with_capacity(text.len());
-    let mut rest = text;
+    let text = text.replace(['\n', '\r', '\t'], " ");
+    let mut rest = text.as_str();
     while let Some(start) = rest.find('<') {
         output.push_str(&rest[..start]);
         rest = &rest[start..];
@@ -74,7 +75,11 @@ pub fn strip_markup(text: &str) -> String {
         .replace("&#39;", "'")
         .replace("&nbsp;", " ")
         .replace("&amp;", "&");
-    let lines: Vec<_> = decoded.lines().map(str::trim).collect();
+    let mut lines: Vec<String> = decoded
+        .lines()
+        .map(|line| line.split_whitespace().collect::<Vec<_>>().join(" "))
+        .collect();
+    lines.dedup_by(|next, previous| next.is_empty() && previous.is_empty());
     lines.join("\n").trim().to_owned()
 }
 
@@ -92,8 +97,8 @@ mod tests {
     #[test]
     fn markup_and_control_sequences_are_removed() {
         assert_eq!(
-            strip_markup("<p>One <b>two</b></p>\n<ul><li>A &amp; B</li></ul>"),
-            "One two\n\n- A & B"
+            strip_markup("<p>One\n  <b>two</b></p>\n<ul>\n<li>A &amp; B</li>\n<li>C</li></ul>"),
+            "One two\n- A & B\n- C"
         );
         assert_eq!(strip_markup("1 < 2 and 3 > 2"), "1 < 2 and 3 > 2");
         assert_eq!(strip_markup("open <b"), "open <b");

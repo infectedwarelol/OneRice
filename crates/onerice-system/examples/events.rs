@@ -16,6 +16,14 @@ fn parse(line: &str) -> Option<Command> {
     Some(match name {
         "refresh" => Command::RefreshLibrary,
         "launch" => Command::Launch(value.to_owned()),
+        "wifi" => Command::SetWifiEnabled(value.parse().ok()?),
+        "connect" => {
+            let (ssid, password) = value.split_once(' ').unwrap_or((value, ""));
+            Command::ConnectWifi {
+                ssid: ssid.to_owned(),
+                password: (!password.is_empty()).then(|| password.to_owned()),
+            }
+        }
         "scan" => Command::ScanWifi,
         "volume" => Command::SetVolume(value.parse().ok()?),
         "mute" => Command::SetMuted(value.parse().ok()?),
