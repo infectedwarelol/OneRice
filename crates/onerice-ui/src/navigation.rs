@@ -16,7 +16,7 @@ fn is_candidate(widget: &Widget) -> bool {
 }
 
 fn collect(widget: &Widget, focusable: &mut Vec<Widget>) {
-    if !widget.is_visible() || !widget.is_child_visible() || !widget.is_sensitive() {
+    if !widget.get_visible() || !widget.is_child_visible() || !widget.is_sensitive() {
         return;
     }
     if is_candidate(widget) {

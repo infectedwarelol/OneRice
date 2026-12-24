@@ -87,6 +87,13 @@ fn build_hints() -> gtk4::Box {
     hints
 }
 
+fn rail_text(text: &str, classes: &[&str]) -> Label {
+    let text = label(text, classes);
+    text.set_max_width_chars(1);
+    text.set_hexpand(true);
+    text
+}
+
 fn fill_identity(face: &gtk4::Box, context: &Context) {
     clear(face);
     let profile = context.config.borrow().profile.clone();
@@ -97,9 +104,9 @@ fn fill_identity(face: &gtk4::Box, context: &Context) {
     let text = column(0);
     text.set_hexpand(true);
     text.set_valign(Align::Center);
-    text.append(&label(&context.username(), &[]));
+    text.append(&rail_text(&context.username(), &[]));
     if !profile.status.is_empty() {
-        text.append(&label(&profile.status, &["muted", "small"]));
+        text.append(&rail_text(&profile.status, &["muted", "small"]));
     }
     face.append(&text);
 }
@@ -132,7 +139,7 @@ fn build_connection(context: &Rc<Context>) -> gtk4::Box {
         clear(layout);
         let (glyph, text) = connectivity(&context.network.borrow());
         layout.append(&glyph.widget(theme::GLYPH_SMALL));
-        layout.append(&label(&text, &["muted", "small"]));
+        layout.append(&rail_text(&text, &["muted", "small"]));
     };
     fill(&layout, context);
     let source = Rc::downgrade(context);
@@ -325,7 +332,7 @@ impl Shell {
         } else if self
             .entries
             .get(index)
-            .is_some_and(|entry| entry.button.is_visible())
+            .is_some_and(|entry| entry.button.get_visible())
         {
             self.history.borrow_mut().push(previous);
             self.switch(index);
@@ -335,7 +342,7 @@ impl Shell {
     fn index_of(&self, name: &str) -> Option<usize> {
         self.entries
             .iter()
-            .position(|entry| entry.page.name == name && entry.button.is_visible())
+            .position(|entry| entry.page.name == name && entry.button.get_visible())
     }
 
     pub(crate) fn set_page_available(&self, name: &str, available: bool) {
@@ -357,7 +364,7 @@ impl Shell {
         let step = if forward { 1 } else { count - 1 };
         let next = (1..count)
             .map(|distance| (self.current.get() + step * distance) % count)
-            .find(|index| self.entries[*index].button.is_visible());
+            .find(|index| self.entries[*index].button.get_visible());
         if let Some(index) = next {
             self.open(index);
         }

@@ -199,6 +199,7 @@ impl Toasts {
 
     fn show(self: &Rc<Self>, id: Option<u32>, widget: gtk4::Box, duration: Option<Duration>) {
         widget.add_css_class("toast");
+        widget.set_can_focus(false);
         widget.set_size_request(theme::TOAST_WIDTH, -1);
         limit_width(&widget);
         self.stack.prepend(&widget);

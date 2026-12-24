@@ -237,7 +237,7 @@ pub fn choose_image(context: &Rc<Context>, title: &str, chosen: impl Fn(PathBuf)
     });
 }
 
-fn swatch(name: &str, content: &gtk4::Box, clicked: impl Fn() + 'static) -> Button {
+fn swatch(name: &str, content: &impl IsA<gtk4::Widget>, clicked: impl Fn() + 'static) -> Button {
     let choice = Button::builder().child(content).tooltip_text(name).build();
     choice.add_css_class("tile");
     choice.set_widget_name(name);
@@ -289,10 +289,12 @@ fn fill_backgrounds(choices: &gtk4::Box, context: &Rc<Context>) {
                 );
             },
         );
-        let frame = framed(&sample, theme::SWATCH, theme::SWATCH);
+        let frame = gtk4::Overlay::new();
+        frame.add_css_class("swatch");
+        frame.set_child(Some(&sample));
         let background = Background::Color(color.to_owned());
         if background == current {
-            frame.append(&small_glyph(Glyph::Check));
+            frame.add_overlay(&Glyph::Check.widget(theme::GLYPH_MEDIUM));
         }
         let target = context.clone();
         colors.append(&swatch(color, &frame, move || {

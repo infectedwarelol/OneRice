@@ -596,9 +596,16 @@ impl QuickMenu {
                 return;
             }
             let context = self.context.clone();
-            self.wifi.append(&button("Search again", &[], move || {
-                context.send(Command::ScanWifi);
-            }));
+            self.wifi.append(&row(
+                "scan",
+                Row {
+                    glyph: None,
+                    title: "Search again",
+                    subtitle: None,
+                    trailing: Some(small_glyph(Glyph::Search)),
+                },
+                move || context.send(Command::ScanWifi),
+            ));
             if wifi.access_points.is_empty() {
                 self.wifi
                     .append(&label("No networks are in range.", &["muted"]));
@@ -675,6 +682,7 @@ impl QuickMenu {
             if text.chars().count() < SHORTEST_PASSWORD {
                 hint.add_css_class("danger-text");
                 password.grab_focus();
+                password.set_position(-1);
                 return;
             }
             if let Some(menu) = owner.upgrade() {
