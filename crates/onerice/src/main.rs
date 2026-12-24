@@ -1,21 +1,14 @@
 mod ipc;
 
 use gtk4::prelude::*;
-use gtk4::{Application, Orientation, gio, glib};
+use gtk4::{Application, gio, glib};
 use ipc::{Request, Server};
-use onerice_core::config::Config;
 use onerice_core::{paths, storage};
-use onerice_ui::shell::{Page, Shell};
-use onerice_ui::theme::Theme;
+use onerice_ui::dashboard::{Dashboard, Surface};
+use onerice_ui::persistence::Writer;
+use std::io;
+use std::path::PathBuf;
 use std::process::ExitCode;
-
-const PAGES: [(&str, &str); 5] = [
-    ("home", "Home"),
-    ("library", "My Games & Apps"),
-    ("store", "Store"),
-    ("settings", "Settings"),
-    ("profile", "Profile"),
-];
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
@@ -46,43 +39,45 @@ fn main() -> ExitCode {
     run(request, receiver)
 }
 
+fn usable<T: Default>(path: PathBuf, loaded: io::Result<T>) -> (T, Option<PathBuf>) {
+    match loaded {
+        Ok(value) => (value, Some(path)),
+        Err(error) => {
+            eprintln!(
+                "onerice: {} is not readable, changes will not be saved: {error}",
+                path.display()
+            );
+            (T::default(), None)
+        }
+    }
+}
+
 fn run(initial: Request, requests: async_channel::Receiver<Request>) -> ExitCode {
     let application = Application::builder()
         .application_id("io.github.infectedwarelol.OneRice")
         .flags(gio::ApplicationFlags::NON_UNIQUE)
         .build();
     application.connect_activate(move |application| {
-        let config: Config = storage::load(&paths::config_file()).unwrap_or_else(|error| {
-            eprintln!("onerice: using default configuration: {error}");
-            Config::default()
-        });
-        let Some(display) = gtk4::gdk::Display::default() else {
-            application.quit();
-            return;
-        };
-        let theme = Theme::install(&display, &config.appearance);
-        let pages = PAGES
-            .map(|(name, title)| Page {
-                name,
-                title,
-                content: gtk4::Box::new(Orientation::Vertical, 0).upcast(),
-            })
-            .into();
-        let shell = Shell::new(application, pages, config.appearance.reduced_motion);
-        shell.present();
+        let (config, config_file) =
+            usable(paths::config_file(), storage::load(&paths::config_file()));
+        let (state, state_file) = usable(paths::state_file(), storage::load(&paths::state_file()));
+        let (commands, _pending) = async_channel::unbounded();
+        let dashboard = Dashboard::new(application, config, state, commands);
+        let writer = Writer::start(config_file, state_file);
+        dashboard.connect_save(move |change| writer.save(change));
+        dashboard.present();
         if let Request::Open(page) = &initial {
-            shell.open_page(page);
+            dashboard.open_page(page);
         }
         let application = application.downgrade();
         let requests = requests.clone();
         glib::spawn_future_local(async move {
-            let _theme = theme;
             while let Ok(request) = requests.recv().await {
                 match request {
-                    Request::Show => shell.present(),
-                    Request::Toggle => shell.toggle(),
+                    Request::Show => dashboard.present(),
+                    Request::Toggle => dashboard.toggle(Surface::Dashboard),
                     Request::Open(page) => {
-                        if !shell.open_page(&page) {
+                        if !dashboard.open_page(&page) {
                             eprintln!("onerice: unknown page {page}");
                         }
                     }
