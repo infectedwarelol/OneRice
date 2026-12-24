@@ -74,12 +74,23 @@ impl Default for Input {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DisplayMode {
+    pub output: String,
+    pub mode: String,
+    pub scale: String,
+    pub x: i32,
+    pub y: i32,
+    pub transform: u8,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
     pub appearance: Appearance,
     pub profile: Profile,
     pub input: Input,
+    pub displays: Vec<DisplayMode>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
