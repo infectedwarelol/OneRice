@@ -109,6 +109,7 @@ fn build_factory() -> SignalListItemFactory {
         heading.append(&label("", &["muted", "small"]));
         cell.append(&heading);
         cell.append(&label("", &["muted", "small"]));
+        navigation::activate_on_click(&cell, item);
         item.set_child(Some(&cell));
     });
     factory.connect_bind(|_, item| {
@@ -152,7 +153,6 @@ impl StorePage {
             Some(build_factory()),
         );
         grid.set_max_columns(1);
-        grid.set_single_click_activate(true);
         grid.add_css_class("entries");
         grid.add_css_class("lines");
         let results_view = scroller(&grid);
@@ -250,6 +250,7 @@ impl StorePage {
         if *self.query.borrow() == query {
             return;
         }
+        navigation::select_item(&self.grid, 0);
         self.query.replace(query.to_owned());
         let ticket = self.typing.get() + 1;
         self.typing.set(ticket);
@@ -339,6 +340,9 @@ impl StorePage {
         };
         if changed {
             self.refresh_detail();
+            if navigation::current_focus(self.detail_box.upcast_ref()).is_some() {
+                navigation::focus_first(self.detail_box.upcast_ref());
+            }
         }
     }
 
@@ -420,6 +424,7 @@ impl StorePage {
                 let chip = button(&title, &["chip"], move || {
                     if let Some(page) = page.upgrade() {
                         page.source.set(source);
+                        navigation::select_item(&page.grid, 0);
                         page.browse_if_needed();
                         page.refresh_list();
                     }
@@ -494,8 +499,9 @@ impl StorePage {
             packages.iter().cloned().map(BoxedAnyObject::new).collect();
         self.store.splice(0, self.store.n_items(), &objects);
         self.shown.replace(packages);
-        let last = self.store.n_items().saturating_sub(1);
-        if focused && !navigation::focus_item(&self.grid, position.min(last)) {
+        let target = position.min(self.store.n_items().saturating_sub(1));
+        navigation::select_item(&self.grid, target);
+        if focused && !navigation::focus_item(&self.grid, target) {
             navigation::focus_first(self.chips.upcast_ref());
         }
     }

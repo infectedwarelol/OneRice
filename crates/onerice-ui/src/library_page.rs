@@ -116,6 +116,7 @@ fn build_factory(context: &Rc<Context>) -> SignalListItemFactory {
         entry_menu::attach(&cell, &context, move || {
             Some(entry_of(&source.upgrade()?)?.id)
         });
+        navigation::activate_on_click(&cell, item);
         item.set_child(Some(&cell));
     });
     factory.connect_bind(|_, item| {
@@ -202,6 +203,7 @@ impl LibraryPage {
             .unwrap_or(position)
             .min(self.store.n_items().saturating_sub(1));
         self.shown.replace(selected);
+        navigation::select_item(&self.grid, target);
         if focused && !navigation::focus_item(&self.grid, target) {
             navigation::focus_first(self.chips.upcast_ref());
         }
@@ -213,7 +215,6 @@ pub fn build(context: &Rc<Context>) -> Widget {
     let selection = SingleSelection::new(Some(store.clone()));
     let grid = GridView::new(Some(selection), Some(build_factory(context)));
     grid.add_css_class("entries");
-    grid.set_single_click_activate(true);
     let scroller = scroller(&grid);
     let columns = grid.clone();
     scroller

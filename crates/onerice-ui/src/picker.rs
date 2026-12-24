@@ -96,6 +96,7 @@ fn build_factory() -> SignalListItemFactory {
         let name = label("", &["small"]);
         name.set_xalign(0.5);
         cell.append(&name);
+        navigation::activate_on_click(&cell, item);
         item.set_child(Some(&cell));
     });
     factory.connect_bind(|_, item| {
@@ -181,7 +182,6 @@ pub fn choose_image(context: &Rc<Context>, title: &str, chosen: impl Fn(PathBuf)
     );
     grid.set_max_columns(5);
     grid.set_min_columns(5);
-    grid.set_single_click_activate(true);
     grid.add_css_class("entries");
     let picker = Rc::new(ImagePicker {
         context: context.clone(),

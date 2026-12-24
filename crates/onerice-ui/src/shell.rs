@@ -190,6 +190,7 @@ impl Shell {
         let rail = column(theme::SPACE_TINY);
         rail.add_css_class("rail");
         rail.set_size_request(theme::RAIL_WIDTH, -1);
+        rail.set_hexpand(false);
         rail.append(&build_wordmark());
         let stack = Stack::new();
         stack.set_hexpand(true);

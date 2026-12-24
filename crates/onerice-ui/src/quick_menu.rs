@@ -136,6 +136,14 @@ pub struct QuickMenu {
 }
 
 fn side_panel(title: &str, content: &gtk4::Box) -> gtk4::Box {
+    for set_margin in [
+        gtk4::Box::set_margin_start as fn(&gtk4::Box, i32),
+        gtk4::Box::set_margin_end,
+        gtk4::Box::set_margin_top,
+        gtk4::Box::set_margin_bottom,
+    ] {
+        set_margin(content, theme::SPACE_SMALL);
+    }
     let panel = column(theme::SPACE_MEDIUM);
     panel.set_size_request(theme::SIDE_PANEL_WIDTH, -1);
     panel.append(&panel_header(title));

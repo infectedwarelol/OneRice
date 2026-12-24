@@ -150,6 +150,8 @@ pub fn avatar(path: Option<&Path>, size: i32) -> gtk4::Widget {
     frame.set_halign(gtk4::Align::Start);
     frame.set_valign(gtk4::Align::Center);
     frame.set_overflow(gtk4::Overflow::Hidden);
+    frame.set_hexpand(false);
+    frame.set_vexpand(false);
     match path {
         Some(path) => {
             let picture = cover(path, (size * 2, size * 2));
@@ -175,6 +177,18 @@ mod tests {
         assert_eq!(covering_size((4000, 2000), (400, 400)), (800, 400));
         assert_eq!(covering_size((100, 50), (400, 400)), (100, 50));
         assert_eq!(covering_size((10_000, 1), (10, 10)), (10_000, 1));
+    }
+
+    #[test]
+    fn small_images_decode_to_their_own_size() {
+        let path = std::env::temp_dir().join(format!("onerice-image-{}.png", std::process::id()));
+        let pixbuf = Pixbuf::new(Colorspace::Rgb, true, 8, 6, 4).unwrap();
+        pixbuf.fill(0x3f9b_46ff);
+        pixbuf.savev(&path, "png", &[]).unwrap();
+        let texture = decode(&path, 100, 100);
+        std::fs::remove_file(&path).unwrap();
+        let texture = texture.unwrap();
+        assert_eq!((texture.width(), texture.height()), (6, 4));
     }
 
     #[test]

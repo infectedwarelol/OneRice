@@ -119,8 +119,8 @@ window.onerice button.tile.moving { outline: 5px dashed @text_primary; }
 .tile-art { color: @tile_line; }
 .tile.hero .tile-art { color: @accent; }
 .avatar { background: @surface_raised; color: @text_muted; }
-gridview.entries { background: transparent; }
-gridview.entries > child { background: transparent; padding: 7px; border: none; outline: 3px solid transparent; outline-offset: -5px; transition: outline-color 140ms ease-out; }
+gridview.entries { background: transparent; padding-right: 12px; color: @text_primary; }
+gridview.entries > child { background: transparent; color: @text_primary; padding: 7px; border: none; outline: 3px solid transparent; outline-offset: -5px; transition: outline-color 140ms ease-out; }
 gridview.entries > child:hover, gridview.entries > child:selected { background: transparent; color: @text_primary; }
 gridview.entries > child:focus, gridview.entries > child:focus-within { outline-color: @accent_focus; }
 .cell { background: @surface_raised; padding: 14px; }
@@ -145,10 +145,10 @@ window.onerice entry selection { background: @accent; color: @accent_text; }
 window.onerice scale { padding: 10px 4px; outline: 3px solid transparent; transition: outline-color 140ms ease-out; }
 window.onerice scale:focus { outline-color: @accent_focus; }
 window.onerice scale trough { background: @surface_hover; min-height: 8px; border: none; outline: none; }
-window.onerice scale highlight { background: @accent; min-height: 8px; border: none; }
+window.onerice scale highlight { background: @accent; min-height: 8px; margin: 0; border: none; }
 window.onerice scale slider { background: @text_primary; min-width: 12px; min-height: 26px; margin: -9px 0; border: none; }
 window.onerice scrollbar { background: transparent; border: none; }
-window.onerice scrollbar slider { background: @text_muted; min-width: 4px; border: none; }
+window.onerice scrollbar slider { background: @text_muted; min-width: 6px; min-height: 40px; margin: 0; border: none; }
 window.onerice undershoot, window.onerice overshoot { background: none; }
 scrolledwindow.script { background: @surface_rail; outline: 3px solid transparent; outline-offset: -3px; }
 scrolledwindow.script:focus { outline-color: @accent_focus; }

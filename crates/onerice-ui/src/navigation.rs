@@ -1,5 +1,8 @@
 use gtk4::prelude::*;
-use gtk4::{GridView, ListScrollFlags, Scale, ScrolledWindow, Text, Widget, Window};
+use gtk4::{
+    EventSequenceState, GestureClick, GridView, ListItem, ListScrollFlags, Scale, ScrolledWindow,
+    Text, Widget, Window,
+};
 use onerice_core::focus::{Bounds, Direction, nearest};
 
 const SCALE_STEP: f64 = 5.0;
@@ -66,7 +69,38 @@ pub fn focus_item(grid: &GridView, position: u32) -> bool {
         ListScrollFlags::FOCUS | ListScrollFlags::SELECT,
         None,
     );
-    true
+    grid.grab_focus()
+}
+
+pub fn activate_on_click(cell: &impl IsA<Widget>, item: &ListItem) {
+    let click = GestureClick::new();
+    click.set_button(gtk4::gdk::BUTTON_PRIMARY);
+    click.connect_pressed(|gesture, _, _, _| {
+        gesture.set_state(EventSequenceState::Claimed);
+    });
+    let item = item.downgrade();
+    click.connect_released(move |gesture, presses, x, y| {
+        let (Some(cell), Some(item)) = (gesture.widget(), item.upgrade()) else {
+            return;
+        };
+        let grid = cell
+            .ancestor(GridView::static_type())
+            .and_downcast::<GridView>();
+        if let Some(grid) = grid
+            && presses == 1
+            && cell.contains(x, y)
+        {
+            focus_item(&grid, item.position());
+            grid.emit_by_name::<()>("activate", &[&item.position()]);
+        }
+    });
+    cell.add_controller(click);
+}
+
+pub fn select_item(grid: &GridView, position: u32) {
+    if let Some(selection) = grid.model().and_downcast::<gtk4::SingleSelection>() {
+        selection.set_selected(position);
+    }
 }
 
 pub fn grab(widget: &Widget) -> bool {
