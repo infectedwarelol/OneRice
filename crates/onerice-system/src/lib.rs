@@ -12,6 +12,7 @@ mod notifications;
 mod power;
 mod process;
 mod store;
+mod switcher;
 #[cfg(test)]
 mod testing;
 mod text;
@@ -42,6 +43,7 @@ struct Routes {
     brightness: UnboundedSender<Command>,
     store: UnboundedSender<Command>,
     notifications: UnboundedSender<Command>,
+    switcher: UnboundedSender<Command>,
 }
 
 impl Routes {
@@ -69,6 +71,7 @@ impl Routes {
             Command::DismissNotification(_) | Command::InvokeNotification { .. } => {
                 &self.notifications
             }
+            Command::FocusWindow(_) => &self.switcher,
             Command::Power(_) => return None,
         })
     }
@@ -96,6 +99,7 @@ async fn serve(overlay_button: String, commands: Receiver<Command>, events: Even
     let (brightness, brightness_commands) = unbounded_channel();
     let (store, store_commands) = unbounded_channel();
     let (notifications, notification_commands) = unbounded_channel();
+    let (switcher, switcher_commands) = unbounded_channel();
     spawn(
         &mut services,
         "library",
@@ -154,6 +158,11 @@ async fn serve(overlay_button: String, commands: Receiver<Command>, events: Even
         "focus",
         hyprland::watch_focus(games, focused),
     );
+    spawn(
+        &mut services,
+        "switcher",
+        switcher::run(switcher_commands, events.clone()),
+    );
     let routes = Routes {
         library,
         network,
@@ -162,6 +171,7 @@ async fn serve(overlay_button: String, commands: Receiver<Command>, events: Even
         brightness,
         store,
         notifications,
+        switcher,
     };
     loop {
         tokio::select! {

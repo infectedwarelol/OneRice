@@ -138,6 +138,41 @@ pub struct Notification {
     pub actions: Vec<NotificationAction>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SwitchStep {
+    Next,
+    Previous,
+    Commit,
+    Cancel,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OpenWindow {
+    pub address: String,
+    pub class: String,
+    pub title: String,
+    pub size: (i32, i32),
+}
+
+#[derive(Clone, PartialEq, Eq)]
+pub struct Preview {
+    pub address: String,
+    pub width: usize,
+    pub height: usize,
+    pub pixels: Vec<u8>,
+}
+
+impl fmt::Debug for Preview {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("Preview")
+            .field("address", &self.address)
+            .field("width", &self.width)
+            .field("height", &self.height)
+            .finish_non_exhaustive()
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Command {
     RefreshLibrary,
@@ -172,6 +207,7 @@ pub enum Command {
         id: u32,
         key: String,
     },
+    FocusWindow(String),
     Power(PowerAction),
 }
 
@@ -209,6 +245,12 @@ pub enum Event {
     NotificationClosed(u32),
     ControllerConnected(String),
     ControllerDisconnected(String),
+    SwitchOpened {
+        windows: Vec<OpenWindow>,
+        focused: bool,
+    },
+    Switch(SwitchStep),
+    WindowPreview(Preview),
     Input(Action),
     Error(String),
 }

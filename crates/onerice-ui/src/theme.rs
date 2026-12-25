@@ -82,7 +82,7 @@ const BLACK: Rgb = [0; 3];
 const STYLE: &str = r#"
 window.onerice { color: @text_primary; font-family: "Noto Sans", sans-serif; font-size: 18px; }
 window.dashboard { background: @surface_base; }
-window.panels, window.toasts { background: transparent; }
+window.panels, window.toasts, window.switcher { background: transparent; }
 window.onerice * { border-radius: 0; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }
 window.onerice button { background: @surface_raised; background-image: none; border: none; color: @text_primary; padding: 12px 18px; min-height: 24px; font-weight: 400; outline: 3px solid transparent; outline-offset: 2px; transition: background-color 140ms ease-out, outline-color 140ms ease-out; }
 window.onerice button:hover { background: @surface_hover; }
@@ -139,6 +139,11 @@ gridview.lines .cell { padding: 12px 16px; }
 .panel.side { border-left: 4px solid @accent_focus; animation: enter-right 200ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 .panel.center { border-top: 4px solid @accent_focus; animation: enter-up 200ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 .panel.menu { padding: 8px; background: @surface_raised; border-top: 4px solid @accent; animation: appear 140ms ease-out; }
+.switcher-panel { background: alpha(@surface_base, 0.96); border-top: 4px solid @accent_focus; padding: 32px; animation: appear 120ms ease-out; }
+.switcher-tile { background: @surface_raised; padding: 12px; outline: 4px solid transparent; outline-offset: 2px; transition: background-color 100ms ease-out, outline-color 100ms ease-out; }
+.switcher-tile:hover { background: @surface_hover; }
+.switcher-tile.selected { background: @accent; color: @accent_text; outline-color: @text_primary; }
+.switcher-preview { background: @surface_rail; color: @text_muted; }
 .toast { background: @surface_raised; border-left: 4px solid @accent; padding: 18px 20px; animation: enter-right 200ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 .toast.critical { border-left-color: @danger; }
 window.onerice .toast button { background: @surface_hover; padding: 8px 14px; }

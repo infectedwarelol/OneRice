@@ -21,7 +21,7 @@ struct ActiveWindow {
     initial_class: String,
 }
 
-fn directory() -> Option<PathBuf> {
+pub fn directory() -> Option<PathBuf> {
     let signature =
         std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE").filter(|name| !name.is_empty())?;
     let runtime = std::env::var_os("XDG_RUNTIME_DIR")?;

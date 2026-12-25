@@ -32,7 +32,7 @@ Leave out `--hyprland` if you only want the program and the app menu entry.
 It does not install packages. You need these first:
 
 ```bash
-sudo pacman -S --needed rust pkgconf gtk4 gtk4-layer-shell sqlite noto-fonts networkmanager pipewire wireplumber
+sudo pacman -S --needed rust pkgconf gtk4 gtk4-layer-shell sqlite grim noto-fonts networkmanager pipewire wireplumber
 ```
 
 You also need Hyprland with the new Lua config file. Start Hyprland once before installing so `hyprland.lua` exists. Built and tested on Hyprland 0.57.
@@ -44,7 +44,9 @@ Log out and back in when it finishes.
 | Keyboard | Action |
 | --- | --- |
 | Super+Home, Super+O or Super+D | Show or hide OneRice |
-| Alt+Tab, Alt+Shift+Tab | Next or previous window on the workspace, while OneRice is hidden |
+| Hold Alt, press Tab | Show open windows and pick the next one, release Alt to switch |
+| Alt+Shift+Tab, Alt+Left, Alt+Right | Move through the open windows while Alt is held |
+| Alt+Esc | Close the window switcher without switching |
 | Arrow keys, Tab | Move around |
 | Enter | Open |
 | Esc | Back |

@@ -11,6 +11,7 @@ use crate::quick_menu::{QUICK_PANEL, QuickMenu};
 use crate::search_panel::{SEARCH_PANEL, SearchPanel, Shortcut};
 use crate::shell::{Page, RailActions, Shell};
 use crate::store_page::StorePage;
+use crate::switcher::Switcher;
 use crate::theme::Theme;
 use crate::{entry_menu, home, input, library_page, navigation, profile_page};
 use async_channel::Sender;
@@ -62,6 +63,7 @@ pub struct Dashboard {
     notifications: Rc<NotificationsPanel>,
     background: BackgroundPicker,
     settings: gtk4::Box,
+    switcher: Rc<Switcher>,
     _toasts: Rc<Toasts>,
 }
 
@@ -157,6 +159,11 @@ impl Dashboard {
                 notifications,
                 background: BackgroundPicker::new(&context),
                 settings,
+                switcher: Switcher::new(
+                    application,
+                    &context,
+                    upgraded(owner, |owner| owner.hide()),
+                ),
                 _toasts: Toasts::new(application, &context),
                 context,
             }
@@ -576,6 +583,12 @@ impl Dashboard {
             Event::ControllerDisconnected(name) => {
                 context.publish(Topic::Notice(format!("{name} disconnected")));
             }
+            Event::SwitchOpened { windows, focused } => {
+                let visible = self.shell.window.is_visible() || context.overlay.is_open();
+                self.switcher.open(&windows, focused && !visible);
+            }
+            Event::Switch(step) => self.switcher.step(step),
+            Event::WindowPreview(preview) => self.switcher.show_preview(preview),
             Event::Input(action) => {
                 self.handle_action(action);
             }

@@ -22,6 +22,7 @@ mod ranking;
 mod search_panel;
 pub mod shell;
 mod store_page;
+mod switcher;
 mod terrace;
 pub mod theme;
 mod tiles;
