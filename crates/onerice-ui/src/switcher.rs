@@ -14,9 +14,7 @@ use onerice_core::service::{Command, OpenWindow, Preview, SwitchStep};
 use std::cell::{Cell, RefCell};
 use std::ops::Range;
 use std::rc::Rc;
-use std::time::Duration;
 
-const REVEAL_DELAY: Duration = Duration::from_millis(120);
 const PREVIEW_HEIGHTS: [i32; 6] = [220, 180, 140, 110, 80, 50];
 const NARROWEST: f64 = 0.8;
 const WIDEST: f64 = 2.0;
@@ -37,7 +35,6 @@ pub struct Switcher {
     tiles: RefCell<Vec<Tile>>,
     selected: Cell<Option<usize>>,
     focused: Cell<bool>,
-    reveal: RefCell<Option<glib::SourceId>>,
     before_focus: Box<dyn Fn()>,
     context: Rc<Context>,
 }
@@ -185,7 +182,6 @@ impl Switcher {
             tiles: RefCell::default(),
             selected: Cell::new(None),
             focused: Cell::new(false),
-            reveal: RefCell::default(),
             before_focus,
             context: context.clone(),
         })
@@ -206,14 +202,7 @@ impl Switcher {
             self.rows.append(&content);
         }
         self.focused.set(focused);
-        let owner = Rc::downgrade(self);
-        let reveal = glib::timeout_add_local_once(REVEAL_DELAY, move || {
-            if let Some(switcher) = owner.upgrade() {
-                switcher.reveal.take();
-                switcher.window.present();
-            }
-        });
-        self.reveal.replace(Some(reveal));
+        self.window.present();
     }
 
     fn tile(self: &Rc<Self>, window: &OpenWindow, height: i32) -> Tile {
@@ -328,9 +317,6 @@ impl Switcher {
     }
 
     fn close(&self) {
-        if let Some(reveal) = self.reveal.take() {
-            reveal.remove();
-        }
         self.window.set_visible(false);
         self.selected.set(None);
         self.tiles.borrow_mut().clear();

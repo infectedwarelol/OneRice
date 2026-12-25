@@ -139,8 +139,8 @@ gridview.lines .cell { padding: 12px 16px; }
 .panel.side { border-left: 4px solid @accent_focus; animation: enter-right 200ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 .panel.center { border-top: 4px solid @accent_focus; animation: enter-up 200ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 .panel.menu { padding: 8px; background: @surface_raised; border-top: 4px solid @accent; animation: appear 140ms ease-out; }
-.switcher-panel { background: alpha(@surface_base, 0.96); border-top: 4px solid @accent_focus; padding: 32px; animation: appear 120ms ease-out; }
-.switcher-tile { background: @surface_raised; padding: 12px; outline: 4px solid transparent; outline-offset: 2px; transition: background-color 100ms ease-out, outline-color 100ms ease-out; }
+.switcher-panel { background: alpha(@surface_base, 0.96); border-top: 4px solid @accent_focus; padding: 32px; }
+.switcher-tile { background: @surface_raised; padding: 12px; outline: 4px solid transparent; outline-offset: 2px; }
 .switcher-tile:hover { background: @surface_hover; }
 .switcher-tile.selected { background: @accent; color: @accent_text; outline-color: @text_primary; }
 .switcher-preview { background: @surface_rail; color: @text_muted; }

@@ -8,6 +8,12 @@ hl.bind("SUPER + Home", hl.dsp.exec_cmd(onerice .. " toggle dashboard"))
 hl.bind("SUPER + O", hl.dsp.exec_cmd(onerice .. " toggle dashboard"))
 hl.bind("SUPER + D", hl.dsp.exec_cmd(onerice .. " toggle dashboard"))
 
+hl.layer_rule({
+    name = "onerice-switcher-instant",
+    match = { namespace = "^onerice-switcher$" },
+    no_anim = true,
+})
+
 local alt_keys = { "Alt_L", "Alt_R", "Meta_L" }
 local switching = false
 local alt_seen = false
