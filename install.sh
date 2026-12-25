@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
     echo "usage: ./install.sh [--hyprland]"
-    echo "  --hyprland  start OneRice with Hyprland and bind SUPER + Home"
+    echo "  --hyprland  start OneRice with Hyprland and bind SUPER + Home and SUPER + O"
 }
 
 fail() {
@@ -83,6 +83,7 @@ place "$staging/onerice.desktop" "$data_home/applications/onerice.desktop" deskt
 
 if $hyprland; then
     place "$staging/onerice.lua" "$hyprland_module" module 644
+    place "$project/packaging/onerice.rasi" "$config_home/rofi/onerice.rasi" rofi 644
     if ! grep -Fxq -- "$include" "$hyprland_config"; then
         back_up "$hyprland_config" hyprland
         cp -- "$hyprland_config" "$staging/hyprland.lua"

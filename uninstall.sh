@@ -84,6 +84,7 @@ if [[ -d $record ]]; then
     fi
     restore_hyprland
     remove module
+    remove rofi
     remove desktop
     remove binary
     rmdir -- "$record" 2>/dev/null || kept=true

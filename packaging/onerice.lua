@@ -5,3 +5,4 @@ hl.on("hyprland.start", function()
 end)
 
 hl.bind("SUPER + Home", hl.dsp.exec_cmd(onerice .. " toggle dashboard"))
+hl.bind("SUPER + O", hl.dsp.exec_cmd(onerice .. " toggle dashboard"))

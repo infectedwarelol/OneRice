@@ -1,0 +1,100 @@
+configuration {
+    show-icons: true;
+    drun-display-format: "{name}";
+    display-drun: "My Games & Apps";
+}
+
+* {
+    surface-base: #17191a;
+    surface-rail: #101212;
+    surface-raised: #292c2d;
+    surface-hover: #373b3c;
+    text-primary: #f0f2f0;
+    text-muted: #b4bbb7;
+    accent: #3f9b46;
+    accent-focus: #55a65b;
+    font: "Noto Sans 13";
+    background-color: transparent;
+    text-color: @text-primary;
+    border-radius: 0;
+}
+
+window {
+    width: 1000px;
+    height: 660px;
+    background-color: @surface-base;
+    border: 4px 0 0 0;
+    border-color: @accent;
+}
+
+mainbox {
+    padding: 32px;
+    spacing: 20px;
+    children: [ prompt, inputbar, message, listview ];
+}
+
+prompt {
+    font: "Noto Sans Light 26";
+}
+
+inputbar {
+    background-color: @surface-rail;
+    border: 0 0 0 4px;
+    border-color: @accent;
+    padding: 14px 18px;
+    children: [ entry ];
+}
+
+entry {
+    placeholder: "Search games and apps";
+    placeholder-color: @text-muted;
+    cursor: text;
+}
+
+message {
+    background-color: @surface-raised;
+    padding: 12px 18px;
+}
+
+listview {
+    columns: 5;
+    lines: 3;
+    flow: horizontal;
+    fixed-columns: true;
+    fixed-height: false;
+    spacing: 12px;
+    scrollbar: false;
+}
+
+element {
+    orientation: vertical;
+    background-color: @surface-raised;
+    border: 3px;
+    border-color: @surface-raised;
+    padding: 18px 10px 14px 10px;
+    spacing: 14px;
+    cursor: pointer;
+}
+
+element selected {
+    background-color: @surface-hover;
+    border-color: @accent-focus;
+}
+
+element-icon {
+    size: 64px;
+    horizontal-align: 0.5;
+    cursor: inherit;
+}
+
+element-text {
+    font: "Noto Sans 11";
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    cursor: inherit;
+}
+
+error-message {
+    background-color: @surface-base;
+    padding: 32px;
+}
