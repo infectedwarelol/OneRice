@@ -23,7 +23,7 @@ The installer:
 
 - builds OneRice with `cargo build --release`
 - installs it to `~/.local/bin/onerice` and adds it to your app menu
-- with `--hyprland`, starts it with Hyprland and binds Super+Home and Super+O, by adding one line to `~/.config/hypr/hyprland.lua`
+- with `--hyprland`, starts it with Hyprland and binds Super+Home, Super+O, Super+D and Alt+Tab, by adding one line to `~/.config/hypr/hyprland.lua`
 - with `--hyprland`, also installs a matching rofi theme to `~/.config/rofi/onerice.rasi`
 - backs up every file it replaces or edits
 
@@ -43,7 +43,8 @@ Log out and back in when it finishes.
 
 | Keyboard | Action |
 | --- | --- |
-| Super+Home or Super+O | Show or hide OneRice |
+| Super+Home, Super+O or Super+D | Show or hide OneRice |
+| Alt+Tab, Alt+Shift+Tab | Next or previous window on the workspace, while OneRice is hidden |
 | Arrow keys, Tab | Move around |
 | Enter | Open |
 | Esc | Back |
@@ -108,7 +109,7 @@ If you change anything under `crates/`, run the installer again:
 | Everything above, as a file | `~/.config/onerice/config.toml` |
 | Tiles, hidden apps and recents | `~/.local/state/onerice/state.toml` |
 | Colors, sizes and timings | `crates/onerice-ui/src/theme.rs` |
-| Super+Home, Super+O | `packaging/onerice.lua`, then run the installer again |
+| Super+Home, Super+O, Super+D, Alt+Tab | `packaging/onerice.lua`, then run the installer again |
 | Rofi theme | `packaging/onerice.rasi`, then run the installer again |
 
 The accent in `config.toml` can be any color, written as `accent = "#3f9b46"` under `[appearance]`.

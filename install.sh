@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
     echo "usage: ./install.sh [--hyprland]"
-    echo "  --hyprland  start OneRice with Hyprland and bind SUPER + Home and SUPER + O"
+    echo "  --hyprland  start OneRice with Hyprland and bind SUPER + Home, SUPER + O, SUPER + D and ALT + Tab"
 }
 
 fail() {
